@@ -282,6 +282,8 @@ pre { margin: 0 0 10px; padding: 10px 12px; overflow-x: auto; background: var(--
    the file's own commands), then who made it */
 .pitch .lead cite { font-style: normal; }
 .studio .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; margin: 12px 0 14px; }
+.film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; margin: 4px 0 10px; background: #000;
+              border: 1px solid var(--line); border-radius: 4px; }
 .studio .tabs figure { margin: 0; }
 .studio .tabs a { display: block; }
 .studio .tabs img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 4px; }

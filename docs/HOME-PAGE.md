@@ -59,6 +59,22 @@ studio's pages do the same (docs/WEB-STUDIO.md).
 Contest 2026 finalist", linked to https://www.aisongcontest.com/the-2026-finalists (page/seed.html, `.contest` in
 sing.css). The awards were in Bangkok on November 29, 2026; the bar says only that the song was a finalist.
 
+**The film.** A card under the song plays the music video made for the stage in Bangkok (tools/promo/video/, the
+v14 render), with a poster frame from the first verse (page/film-poster.webp, 16.5 s in). Its files are too big for
+the static assets (25 MiB a file), so they are in the R2 bucket `songbird-media`, bound to the Worker as `MEDIA`, and
+the Worker serves one name under /film/, in ranges: now-its-by-you-film.mp4 (1080p60 H.264 and AAC, about 119 MB,
+which every browser plays; an AV1 encode was hardly smaller, the film's fine lines being costly in any codec).
+Without the bucket bound, /film/ is a 404 and the card shows only its poster. To make and upload it again (from the
+repository):
+
+    S=renders/promo/video/out/h264/film-v14-live-A.mp4; O=renders/promo/video/web
+    ffmpeg -i $S -c:v libx264 -preset slow -crf 21 -pix_fmt yuv420p -profile:v high -c:a aac -b:a 192k -movflags +faststart $O/now-its-by-you-film.mp4
+    cd web/sing && npx wrangler r2 bucket create songbird-media    # once
+    npx wrangler r2 object put songbird-media/film/now-its-by-you-film.mp4 --file ../../$O/now-its-by-you-film.mp4 --content-type video/mp4 --remote
+
+A browser caches it a day under its name: a new cut gets a new name (in the page, the Worker's `FILM_FILE` and
+here).
+
 ## Editions
 
 web/sing/editions.json lists the song's editions; the home page plays and offers the newest, and `/history` every

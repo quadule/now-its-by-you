@@ -756,6 +756,26 @@ async function summary(env, sid, who, now) {
   return out;
 }
 
+// the film's file (the home page's film card), in the MEDIA bucket under film/
+const FILM_FILE = /^now-its-by-you-film\.mp4$/;
+
+async function film(env, request, name) {
+  // the film, whole or the range a video element asks for; the same name is always the same file
+  const extra = { "Content-Type": "video/mp4", "Cache-Control": "public, max-age=86400", "Accept-Ranges": "bytes" };
+  const head = env.MEDIA && FILM_FILE.test(name) ? await env.MEDIA.head(`film/${name}`) : null;
+  if (!head) return fail(404, "unknown", "No such thing.");
+  const span = parseRange(request.headers.get("Range"), head.size);
+  if (span === "bad") return new Response(null, { status: 416, headers: headers({ "Content-Range": `bytes */${head.size}` }) });
+  if (request.method === "HEAD") return new Response(null, { headers: headers({ ...extra, "Content-Length": String(head.size) }) });
+  const o = await env.MEDIA.get(`film/${name}`, span ? { range: { offset: span[0], length: span[1] - span[0] + 1 } } : {});
+  if (!o) return fail(404, "unknown", "No such thing.");
+  if (!span) return new Response(o.body, { headers: headers({ ...extra, "Content-Length": String(head.size) }) });
+  return new Response(o.body, {
+    status: 206, headers: headers({ ...extra, "Content-Range": `bytes ${span[0]}-${span[1]}/${head.size}`,
+                                    "Content-Length": String(span[1] - span[0] + 1) }),
+  });
+}
+
 async function serve(env, request, key, type, name) {
   // a take or file, whole or the range asked for (an audio element asks for ranges), to play or download
   const url = new URL(request.url);
@@ -1063,6 +1083,7 @@ export default {
         return asset(env, request, `${path}.html`, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300",
                                                     "Content-Security-Policy": PAGE_CSP });
       }
+      if (path.startsWith("/film/") && ["GET", "HEAD"].includes(request.method)) return film(env, request, path.slice(6));
       if (path.startsWith("/seed/") && ["GET", "HEAD"].includes(request.method)) {
         const file = path.slice(6);
         if (Object.prototype.hasOwnProperty.call(SEED_FILES, file)) {
