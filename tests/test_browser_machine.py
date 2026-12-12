@@ -97,17 +97,25 @@ def test_the_released_record_is_the_newest_edition_s():
 def test_the_published_view_is_the_release_as_it_was_and_the_new_one_continues_it(tmp_path):
     import json
 
+    from songbird.dates import long_date
+
     D = _device()
-    config = {"song": str(LEAD), "parent": str(RECORD), "home": str(tmp_path / "a"), "released_on": "2026-09-28"}
+    record = json.loads(RECORD.read_text())
+    edition = json.loads((ROOT / "web" / "sing" / "editions.json").read_text())["editions"][0]
+    # as the site's build tells it (web/studio-wasm/tools/build_site.py): the newest edition's date and title
+    config = {"song": str(LEAD), "parent": str(RECORD), "home": str(tmp_path / "a"),
+              "released_on": edition["date"], "released_title": edition["title"]}
     published = D.Device({**config, "machine": "published"})
     s = published.studio
     v = s.version({})
-    assert v.params.to_dict() == json.loads(RECORD.read_text())["params"]  # its settings exactly, nothing chosen
+    settings = v.params.to_dict()
+    assert settings.pop("generation", record["generation"]) == record["generation"]
+    assert settings == record["params"]  # its settings exactly, nothing chosen
     assert v.drift is None and s.context.published
     start = s.start_view()
-    assert start["published"] == {"which": "the first version", "made": "Monday, September 28, 2026",
-                                  "id": json.loads(RECORD.read_text())["id"]}
-    assert start["generation"] == 0 and start["machine"]["label"] == "as it was published"
+    assert start["published"] == {"which": edition["title"][:1].lower() + edition["title"][1:],
+                                  "made": long_date(edition["date"]), "id": record["id"]}
+    assert start["generation"] == record["generation"] and start["machine"]["label"] == "as it was published"
     assert "published_offer" not in start
     assert s.version({"tempo": 100}).params.tempo == 100  # a person's changes go on top of it, as on any version
     # every first question is answered on it, as the build makes them ahead
@@ -115,7 +123,7 @@ def test_the_published_view_is_the_release_as_it_was_and_the_new_one_continues_i
     # this browser's: the published version's next, moved by the browser and today, and the way back offered
     new = D.Device({**config, "home": str(tmp_path / "b"), "machine": "browser", "browser": {"facts": FACTS, "salt": SALT}})
     n = new.studio
-    assert n.start_view()["generation"] == 1 and n.start_view().get("published_offer") is True
+    assert n.start_view()["generation"] == record["generation"] + 1 and n.start_view().get("published_offer") is True
     assert "published" not in n.start_view() and n.context.machine_label() == "this browser"
     assert n.version({}).params.to_dict() != v.params.to_dict()
 
