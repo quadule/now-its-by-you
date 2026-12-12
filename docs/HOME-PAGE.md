@@ -57,7 +57,7 @@ studio's pages do the same (docs/WEB-STUDIO.md).
 
 **The contest.** A thin dark bar across the top of the page, above the title, in spaced capitals: "An AI Song
 Contest 2026 finalist", linked to https://www.aisongcontest.com/the-2026-finalists (page/seed.html, `.contest` in
-sing.css). The awards are in Bangkok on November 29, 2026; say how it ended, or take the bar down, after that.
+sing.css). The awards were in Bangkok on November 29, 2026; the bar says only that the song was a finalist.
 
 ## Editions
 

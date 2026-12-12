@@ -1,6 +1,6 @@
 # The stage version (AI Song Contest 2026, Bangkok, November 29, 2026)
 
-The song as it is performed: the band moving from synths to players as the lead moves from machine to people, the
+The song as it was performed: the band moving from synths to players as the lead moves from machine to people, the
 artist's own words in the refrains and the screen verse, a breath before each refrain, and a played tag. It is sung
 by the performance voice: the shipped throat retrained with Scylla's Band as its teacher (docs/THROAT.md), carrying
 the phrasing of ten singers.

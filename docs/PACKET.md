@@ -220,9 +220,9 @@ made by earlier and later programs. What holds that together:
   over fields it doesn't know (params, band, style, mix, voice). A program given a record with a higher number
   than its own says so (the command line on stderr, the studio in its note on the version) and sings from what
   it understands of it; a parent it can't sing from at all is refused in a sentence.
-- **The program's version.** `program_version` is 0.1.0 in the first version and 0.2.0 in the performance
-  version. The program's identity is its hash (`program_sha256`), which has no order;
-  the version is for people and for "newer than this".
+- **The program's version.** `program_version` is 0.1.0 in the first version, 0.2.0 in the performance
+  version, and 1.0.0 in what the program released after the performance makes. The program's identity is its hash
+  (`program_sha256`), which has no order; the version is for people and for "newer than this".
 - **The bootstrap** (`__main__.py`) parses and runs on Python 3.7 and every later one. It has no
   `from __future__ import annotations` (to be withdrawn from Python some years on): the annotations an old Python
   couldn't evaluate are strings. tests/test_pack.py holds it to the standard library.

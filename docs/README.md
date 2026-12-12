@@ -26,8 +26,8 @@ part, and decided by ear.
    mixed and mastered.
 6. [Singing into it](WEB-SINGING.md): what a sung take becomes, and what is kept (numbers, never your voice).
 7. [Learning it at the piano](PIANO.md).
-8. [The performance version](../performance/README.md): the song for the AI Song Contest 2026 awards in
-   Bangkok.
+8. [The performance version](../performance/README.md): the song as performed at the AI Song Contest 2026
+   awards in Bangkok.
 
 ## For programmers
 
