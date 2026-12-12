@@ -97,12 +97,12 @@ function cameraAt(ctx, T, t) {
 }
 
 // The strand, drawn in front of the screens: at rest (y 540, 9 units a semitone) on the cut; within the first beat
-// down to the floor line the screens stand on (2.5 a semitone, clear of their
+// down below the floor line the screens stand on (2.5 a semitone, clear of their
 // edges and of the lyric); as the room empties back up to rest, there by the last two beats (where the next
 // scene's transition begins), above the last screens' tops.
 function strandState(ctx, t, cam) {
   const T = S.T;
-  const foot = cam.center[1] + 24;
+  const foot = cam.center[1] + 60;
   const settle = smoothstep(T.t0, T.t0 + T.B, t) * (1 - smoothstep(T.then, T.t1 - 2 * T.B, t));
   return { y: mix(540, foot, settle), semitone: mix(9, 2.5, settle), width: 2.5 };
 }

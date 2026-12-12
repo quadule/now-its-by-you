@@ -216,7 +216,8 @@ export default {
     drawLayers(ctx, t, target, ink, S, S.layers, smoothstep(0.8, 1, S.gridAt(t)) * (1 - S.flatAt(t)));
     drawTune(ctx, t, target, ink);
     drawStrand(ctx, t, target, ink);
-    drawRegister(ctx, t, target, ink, S.reg, { x0: 960 - 7.5 * 28, alpha: 1 - smoothstep(S.bankT.out0, S.bankT.out1, t) });
+    // under the flat strand (y 540), its first row a cell's pitch lower so the strand runs clear of it
+    drawRegister(ctx, t, target, ink, S.reg, { x0: 960 - 7.5 * 28, y: 540 + 28, alpha: 1 - smoothstep(S.bankT.out0, S.bankT.out1, t) });
     // one label at a time, each up for its two bars
     label(ctx, t, target, 'tune', { alpha: smoothstep(T0 - beat / 2, T0, t) * (1 - smoothstep(T2 - beat / 2, T2, t)) });
     label(ctx, t, target, 'bank', { alpha: bankLabel });

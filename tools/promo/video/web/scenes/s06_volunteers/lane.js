@@ -5,7 +5,7 @@ import { clamp, smoothstep, mix } from '../../core/math.js';
 import { cents, decibels, written, figure, FIELDS } from './gesture.js';
 
 // the lane's frame (design units)
-export const LANE = { x0: 150, x1: 1770, lo: 54.5, hi: 69.5, bottom: 690, semitone: 26, bar: 22 };
+export const LANE = { x0: 150, x1: 1770, lo: 54.5, hi: 69.5, bottom: 760, semitone: 26, bar: 22 };
 // for the eye: cents (scoop, bend, fall, vibrato, tune) drawn 4 times their size; dB (level, swell) twice
 export const CENTS_EYE = 4;
 export const DB_EYE = 2;
@@ -89,7 +89,7 @@ export function annotate(ctx, target, m, shape, { color, full, rest, size = 22, 
   if (full > 0) {
     // set in the band over the lane, the start's numbers over its start, the end's over its end, a hairline down to the shape
     const cx = [Math.min(xs0, xm - 215), xm, Math.max(xs1, xm + 215)].map((x) => clamp(x, 130, 1790));
-    const band = 300;
+    const band = laneY(LANE.hi);  // the lane's top: its rows clear of the tally over them (tally.js TALLY)
     GRID.forEach((row, r) => row.forEach((f, c) => {
       const s = ty.text(TEXT[f](m.g[f]), { role: 'numeral', size });
       const a = full * clamp(full * 3 - (r * 3 + c) * 0.12);

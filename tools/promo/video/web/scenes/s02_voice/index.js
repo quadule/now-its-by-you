@@ -19,6 +19,7 @@ const onFloor = (u, v) => [X0 - u * CELL, 0, ZF - v * CELL];
 const PITCH = [COLS + 90, ROWS + 150];   // cells from one copy to the next
 const GRID = [14, 10];                    // copies either side of the original
 const HINGE = ROWS / 2;                   // the row the picture closes along
+const DROP = 70;                          // the camera's picture lowered so (lower())
 
 // a camera by what it looks at: target T on the floor, distance h, elevation el and azimuth az (radians)
 // (up turns from -y toward +z as the camera looks down, so it can look straight down with far still up the frame)
@@ -219,7 +220,14 @@ export default {
     return lerpView(c, d, ctx.math.ease.inOutSine((t - L4.t0) / (b1 - L4.t0)));
   },
   camera(ctx, t) {
-    return new ctx.camera.Camera({ ...viewOf(this.view(ctx, t)), fov: 40, size: ctx.size, near: 0.05 });
+    const center = [ctx.size.w / 2, ctx.size.h / 2 + this.lower(ctx, t)];
+    return new ctx.camera.Camera({ ...viewOf(this.view(ctx, t)), fov: 40, size: ctx.size, near: 0.05, center });
+  },
+  // how far below the frame's middle the camera's picture sits (design px): the ridge and the weights centred
+  // between the sung line and the label, back on the middle as line 4 looks straight down (its strand is at y 540)
+  lower(ctx, t) {
+    const L4 = this.S.lines[3], B = ctx.timeline.beatLength;
+    return DROP * (1 - smoothstep(L4.t0 - B / 2, L4.t0 + B, t));
   },
 
   // frame -> cells of the picture on the floor, seen through cam: from four cells around where it looks
@@ -378,8 +386,9 @@ export default {
       this.weights.light(ctx, t, { ground: gnd, ink: ink.ink, pos: ink.sung.map((c) => c * 1.5 * light),
         neg: ink.cold.map((c) => c * 1.5 * light), rest: mix(0.2, 0.08, back), glow: 1.4, curve: mix(1, 2.2, back) });
       const lyr = smoothstep(L3.t0 - B / 2, L3.t0, t);
-      const opts = { alpha: wIn, grid: GRID, keep, pitch: PITCH, mask: lyr, maskY: [770, 845], copies: smoothstep(0.1, 0.5, back),
-        top: [mix(110, 130, back), mix(250, 270, back)], far: [mix(1e5, 12, back), mix(2e5, 30, back)] };
+      const dy = this.lower(ctx, t);
+      const opts = { alpha: wIn, grid: GRID, keep, pitch: PITCH, mask: lyr, maskY: [770 + dy, 845 + dy], copies: smoothstep(0.1, 0.5, back),
+        top: [mix(110, 130, back) + dy, mix(250, 270, back) + dy], far: [mix(1e5, 12, back), mix(2e5, 30, back)] };
       if (fold <= 0) {
         const H = this.floorH(cam);
         if (H) this.weights.show(ctx, target, H, opts);
@@ -405,9 +414,9 @@ export default {
           if (on <= 0) continue;
           const p = cam.project(onFloor(i * PITCH[0] + COLS / 2, j * PITCH[1] + ROWS + 75));
           const wide = (COLS * CELL) * p.scale;
-          if (!p.visible || wide < id.w + 22 || p.x < -60 || p.x > ctx.size.w + 60 || p.y < 230 || p.y > 800) continue;
+          if (!p.visible || wide < id.w + 22 || p.x < -60 || p.x > ctx.size.w + 60 || p.y < 230 + dy || p.y > 800 + dy) continue;
           ctx.type.draw(target, id, Math.round(p.x), Math.round(p.y), { color: ink.ink2,
-            alpha: on * back * (1 - fold) * smoothstep(id.w + 22, id.w + 45, wide) * (1 - smoothstep(770, 800, p.y)) * smoothstep(230, 290, p.y), align: 'center' });
+            alpha: on * back * (1 - fold) * smoothstep(id.w + 22, id.w + 45, wide) * (1 - smoothstep(770 + dy, 800 + dy, p.y)) * smoothstep(230 + dy, 290 + dy, p.y), align: 'center' });
         }
       }
     }

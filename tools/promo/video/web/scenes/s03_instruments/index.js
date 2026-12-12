@@ -27,8 +27,9 @@ export const FOV = 30, FOCAL = 540 / Math.tan((FOV * Math.PI) / 360);
 
 // the pictures, one per line
 const P1 = {
-  harp: { xLong: 1560, xShort: 500, foot: 770, height: 700, scale: 1 },
-  bass: { y: 795 },
+  // between the sung line (y 96) and the labels (y 984), as the drum (P3) is
+  harp: { xLong: 1560, xShort: 500, foot: 830, height: 660, scale: 1 },
+  bass: { y: 855 },
 };
 const P2 = {
   // string 0 (low E) from its bridge end (near, left) to its far end; each next string `step` lower
