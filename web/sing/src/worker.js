@@ -756,18 +756,18 @@ async function summary(env, sid, who, now) {
   return out;
 }
 
-// the film's file (the home page's film card), in the MEDIA bucket under film/
-const FILM_FILE = /^now-its-by-you-film\.mp4$/;
+// the song's video (the home page's Video tab), in the MEDIA bucket under video/
+const VIDEO_FILE = /^now-its-by-you\.mp4$/;
 
-async function film(env, request, name) {
-  // the film, whole or the range a video element asks for; the same name is always the same file
+async function video(env, request, name) {
+  // the video, whole or the range a video element asks for; the same name is always the same file
   const extra = { "Content-Type": "video/mp4", "Cache-Control": "public, max-age=86400", "Accept-Ranges": "bytes" };
-  const head = env.MEDIA && FILM_FILE.test(name) ? await env.MEDIA.head(`film/${name}`) : null;
+  const head = env.MEDIA && VIDEO_FILE.test(name) ? await env.MEDIA.head(`video/${name}`) : null;
   if (!head) return fail(404, "unknown", "No such thing.");
   const span = parseRange(request.headers.get("Range"), head.size);
   if (span === "bad") return new Response(null, { status: 416, headers: headers({ "Content-Range": `bytes */${head.size}` }) });
   if (request.method === "HEAD") return new Response(null, { headers: headers({ ...extra, "Content-Length": String(head.size) }) });
-  const o = await env.MEDIA.get(`film/${name}`, span ? { range: { offset: span[0], length: span[1] - span[0] + 1 } } : {});
+  const o = await env.MEDIA.get(`video/${name}`, span ? { range: { offset: span[0], length: span[1] - span[0] + 1 } } : {});
   if (!o) return fail(404, "unknown", "No such thing.");
   if (!span) return new Response(o.body, { headers: headers({ ...extra, "Content-Length": String(head.size) }) });
   return new Response(o.body, {
@@ -1083,7 +1083,7 @@ export default {
         return asset(env, request, `${path}.html`, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300",
                                                     "Content-Security-Policy": PAGE_CSP });
       }
-      if (path.startsWith("/film/") && ["GET", "HEAD"].includes(request.method)) return film(env, request, path.slice(6));
+      if (path.startsWith("/video/") && ["GET", "HEAD"].includes(request.method)) return video(env, request, path.slice(7));
       if (path.startsWith("/seed/") && ["GET", "HEAD"].includes(request.method)) {
         const file = path.slice(6);
         if (Object.prototype.hasOwnProperty.call(SEED_FILES, file)) {

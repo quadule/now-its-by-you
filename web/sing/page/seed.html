@@ -36,9 +36,17 @@
       <p class="hint which"><span class="edition">{{EDITION}}</span>
         <span class="links"><a href="/history">History</a> · <a href="/seed/{{SEED_FILE}}?v={{SEED_V}}" download>Download</a> ({{SEED_MB}} MB, FLAC)</span></p>
     </div>
-    <details class="lyric" id="lyric" data-words="{{SEED_WORDS}}" hidden>
-      <summary>Words</summary>
-    </details>
+    <div class="strip" id="strip">
+      <div class="striptabs" hidden>
+        <button type="button" aria-controls="words" aria-expanded="false" hidden>Words</button>
+        <button type="button" aria-controls="video" aria-expanded="false">Video</button>
+      </div>
+      <div class="lyric" id="words" data-words="{{SEED_WORDS}}" hidden></div>
+      <div class="video" id="video">
+        <video controls preload="none" playsinline width="1920" height="1080" poster="/video-poster.webp"
+               aria-label="Now It's by You: the video" src="/video/now-its-by-you.mp4"></video>
+      </div>
+    </div>
     <div class="pitch">
       <p class="lead"><strong>A folk song passed between people and computers</strong> exploring music's ability to
         take on a life of its own, in verse and by embedding the software that sings it. Addressing the blurred
@@ -52,12 +60,6 @@
     </div>
   </section>
 
-  <section class="card film" aria-labelledby="film">
-    <h2 id="film">The film</h2>
-    <video controls preload="none" playsinline width="1920" height="1080" poster="/film-poster.webp"
-           aria-label="Now It's by You: the film" src="/film/now-its-by-you-film.mp4"></video>
-    <p class="hint">Shown on stage in Bangkok on November 29, 2026. Its pictures are drawn from the program's own data.</p>
-  </section>
 
   <section class="card studio" aria-labelledby="studio">
     <h2 id="studio">Make your own</h2>

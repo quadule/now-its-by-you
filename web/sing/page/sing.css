@@ -209,7 +209,7 @@ pre { margin: 0 0 10px; padding: 10px 12px; overflow-x: auto; background: var(--
    the cover and the way to play it share the first screen. */
 .hero { display: grid; gap: 0 36px; align-items: start; margin: 0 0 22px;
         grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); grid-template-rows: auto auto 1fr auto;
-        grid-template-areas: "cover head" "cover pitch" "preview pitch" "lyric lyric"; }
+        grid-template-areas: "cover head" "cover pitch" "preview pitch" "strip strip"; }
 .hero .masthead { grid-area: head; margin: 0 0 16px; }
 .hero .cover { grid-area: cover; }
 .hero .pitch { grid-area: pitch; margin: 0; }
@@ -218,7 +218,7 @@ pre { margin: 0 0 10px; padding: 10px 12px; overflow-x: auto; background: var(--
 /* the edition on one line, the ways to the others and to the file on the next */
 .which .edition, .which .links { display: block; }
 .hero .preview audio { display: block; width: 100%; margin-top: 0; }
-.hero .lyric { grid-area: lyric; margin-top: 18px; }
+.hero .strip { grid-area: strip; margin-top: 18px; }
 .hero .pitch .lead { font-size: 21px; line-height: 1.4; font-style: normal; margin-bottom: 12px; text-wrap: pretty; }
 .hero .pitch .lead strong { font-weight: 600; }
 .hero .pitch p:last-child { margin-bottom: 0; }
@@ -229,18 +229,25 @@ pre { margin: 0 0 10px; padding: 10px 12px; overflow-x: auto; background: var(--
   .hero { display: block; }
   .hero .masthead { margin-bottom: 16px; }
   .hero .preview { margin: 14px 0 0; }
-  .hero .lyric { margin: 12px 0 18px; }
+  .hero .strip { margin: 12px 0 18px; }
   .hero .pitch .lead { font-size: 19px; }
 }
-/* the words: a slim strip of the stage under both columns, folded to its name until the song plays (seed.js
-   opens it then; a visitor can open or fold it at any time). Playing, it is a window two lines tall onto every
-   line at one size: the line being sung at the top, lit (.on) and filled as it goes, the next under it, dimmed,
-   scrolling up into its place when its turn comes. Paused, the window is taller, to read and scroll through */
-.lyric { padding: 0 16px; background: var(--stage); border: 3px double rgba(239, 230, 218, .28); color: var(--stage-ink); }
-.lyric > summary { cursor: pointer; padding: 8px 0; font: 600 14px/1.4 var(--serif); font-variant-caps: all-small-caps;
-                   letter-spacing: .08em; color: var(--stage-dim); }
-.lyric > summary:hover, .lyric > summary:focus-visible { color: var(--stage-ink); }
-.lyric[open] > summary { padding-bottom: 4px; }
+/* a slim strip of the stage under both columns: its two tabs, the words and the video, both folded until the song
+   plays (seed.js opens the words then; a tab opens its own and folds the other, and folds itself pressed again).
+   The words, playing, are a window two lines tall onto every line at one size: the line being sung at the top, lit
+   (.on) and filled as it goes, the next under it, dimmed, scrolling up into its place when its turn comes. Paused,
+   the window is taller, to read and scroll through. Without seed.js the strip is the video alone */
+.strip { padding: 0 16px; background: var(--stage); border: 3px double rgba(239, 230, 218, .28); color: var(--stage-ink); }
+.striptabs { display: flex; gap: 20px; }
+.leaf .striptabs button { min-height: 0; padding: 8px 0; margin: 0; border: 0; background: none; cursor: pointer;
+                          font: 600 14px/1.4 var(--serif); font-variant-caps: all-small-caps; letter-spacing: .08em;
+                          color: var(--stage-dim); }
+.leaf .striptabs button:hover, .leaf .striptabs button:focus-visible, .leaf .striptabs button[aria-expanded="true"] {
+  color: var(--stage-ink); background: none; }
+.leaf .striptabs button[aria-expanded="true"] { text-decoration: underline 1px; text-underline-offset: 5px; }
+.strip .video { padding: 16px 0; }
+.striptabs:not([hidden]) ~ .video { padding: 2px 0 12px; }
+.strip video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; margin-bottom: 4px; background: #000; }
 .lyric .view { position: relative; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
                margin-bottom: 12px; transition: height .45s cubic-bezier(.2, .7, .2, 1); }
 .lyric .line { margin: 0; padding-bottom: 4px; font: 600 clamp(17px, 4.3vw, 22px)/1.35 var(--serif); text-wrap: balance; }
@@ -282,8 +289,6 @@ pre { margin: 0 0 10px; padding: 10px 12px; overflow-x: auto; background: var(--
    the file's own commands), then who made it */
 .pitch .lead cite { font-style: normal; }
 .studio .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; margin: 12px 0 14px; }
-.film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; margin: 4px 0 10px; background: #000;
-              border: 1px solid var(--line); border-radius: 4px; }
 .studio .tabs figure { margin: 0; }
 .studio .tabs a { display: block; }
 .studio .tabs img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 4px; }

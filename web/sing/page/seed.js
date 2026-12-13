@@ -1,21 +1,56 @@
-// The seed page's words, as the file sings them: a slim strip of the stage under the cover and the pitch, folded
-// until the song plays. Playing, it shows the line being sung (each syllable filled as it is sung, as on the
-// singing page) and the next under it, dimmed, at the same size; the next scrolls up into the first's place when
-// its turn comes. Paused, it is a taller window to read and scroll. The words and their times are the render's
-// own (tools/sing_site.py seed_words: /seed/words.json). And the song's name,
-// who it's by and its cover for the phone's lock screen and the browser's media controls. And the steps to run
-// the file as tabs, one for each kind of computer, opening on the visitor's own.
+// The seed page's strip of the stage under the cover and the pitch: two tabs, the words and the video, folded until
+// the song plays. A tab opens its own and folds the other; pressed again, it folds itself. The video is the song
+// too, so one plays at a time: opening the video plays it and pauses the song, and the song playing pauses the
+// video and opens the words. The words, as the file sings them: playing, they show the line being sung (each
+// syllable filled as it is sung, as on the singing page) and the next under it, dimmed, at the same size; the next
+// scrolls up into the first's place when its turn comes. Paused, they are a taller window to read and scroll. The
+// words and their times are the render's own (tools/sing_site.py seed_words: /seed/words.json). And the song's
+// name, who it's by and its cover for the phone's lock screen and the browser's media controls. And the steps to
+// run the file as tabs, one for each kind of computer, opening on the visitor's own.
 
 const HOLD = 0.1; // seconds a line stays once sung, before the next takes its place
 
 const audio = document.getElementById("player");
-const box = document.getElementById("lyric");
+const box = document.getElementById("words");
+const film = document.querySelector("#video video");
+const strip = document.getElementById("strip");
+const tabs = strip ? [...strip.querySelectorAll(".striptabs button")] : [];
+const panel = tab => document.getElementById(tab.getAttribute("aria-controls"));
+const isOpen = el => tabs.some(t => panel(t) === el && t.getAttribute("aria-expanded") === "true");
+let opened = () => {}; // the words' own response to being opened or folded (follow sets it)
+
+// one panel shown, or none
+function show(el) {
+  for (const t of tabs) {
+    const on = panel(t) === el;
+    t.setAttribute("aria-expanded", String(on));
+    panel(t).hidden = !on;
+  }
+  if (film && el !== film.parentElement) film.pause();
+  opened(el === box);
+}
+
+if (strip && tabs.length) {
+  for (const t of tabs) {
+    t.addEventListener("click", () => {
+      const el = panel(t), open = !isOpen(el);
+      show(open ? el : null);
+      if (open && film && el === film.parentElement) film.play().catch(() => {});
+    });
+  }
+  if (film && audio) {
+    film.addEventListener("play", () => audio.pause());
+    audio.addEventListener("play", () => film.pause());
+  }
+  strip.querySelector(".striptabs").hidden = false;
+  show(null);
+}
 
 if (audio && box && box.dataset.words) {
   fetch(box.dataset.words)
     .then(r => (r.ok ? r.json() : null))
     .then(words => { if (words && Array.isArray(words.lines) && words.lines.length) follow(words.lines); })
-    .catch(() => {}); // no words: the song plays as before
+    .catch(() => {}); // no words: the strip has the video alone
 }
 
 if (audio && "mediaSession" in navigator && typeof MediaMetadata === "function") {
@@ -33,8 +68,8 @@ if (audio && "mediaSession" in navigator && typeof MediaMetadata === "function")
 // tall, the line being sung at its top, lit, and the next under it, dimmed; when a line is done the window scrolls
 // down by it, so the next rises into its place: always in order, and never changing size, paused or not. Opened
 // by hand while the song isn't playing, the window is taller, to read through. A visitor who scrolls the words
-// themselves is left to read for a few seconds before they follow the song again. The strip opens when the song
-// starts, unless the visitor folded it while it played.
+// themselves is left to read for a few seconds before they follow the song again. The words open when the song
+// starts, unless the visitor folded them while it played.
 function follow(lines) {
   const view = document.createElement("div"), reel = document.createElement("div");
   view.className = "view";
@@ -78,7 +113,7 @@ function follow(lines) {
   // line i lit, the window sized, and scrolled to it unless the visitor is reading on their own
   const place = (i, jump) => {
     rows.forEach((r, k) => r.classList.toggle("on", k === i));
-    if (!box.open) return;
+    if (!isOpen(box)) return;
     view.style.height = `${size(i)}px`;
     if (performance.now() - reading > READ) view.scrollTo({ top: rows[i].offsetTop, behavior: smooth && !jump ? "smooth" : "auto" });
   };
@@ -101,12 +136,13 @@ function follow(lines) {
     frame = audio.paused ? 0 : requestAnimationFrame(run);
   };
   for (const ev of ["wheel", "touchmove", "keydown"]) view.addEventListener(ev, () => { reading = performance.now(); }, { passive: true });
-  box.addEventListener("toggle", () => {
-    if (box.open) { folded = false; browsing = audio.paused; reading = -Infinity; place(shown, true); }
+  opened = open => {
+    if (open) { folded = false; browsing = audio.paused; reading = -Infinity; place(shown, true); }
     else if (!audio.paused) folded = true;
-  });
+  };
   audio.addEventListener("play", () => {
-    if (!box.open && !folded) box.open = true; // its toggle places the words
+    const watching = film && isOpen(film.parentElement);
+    if (watching || (!isOpen(box) && !folded)) show(box); // which places the words
     browsing = false;
     reading = -Infinity;
     place(shown);
@@ -116,7 +152,7 @@ function follow(lines) {
   for (const ev of ["seeked", "ended", "loadedmetadata"]) audio.addEventListener(ev, () => { reading = -Infinity; draw(); place(shown, true); });
   addEventListener("resize", () => { if (shown >= 0) place(shown, true); }); // the lines wrap anew at another width
 
-  box.hidden = false;
+  tabs.find(t => panel(t) === box).hidden = false;
   draw();
 }
 

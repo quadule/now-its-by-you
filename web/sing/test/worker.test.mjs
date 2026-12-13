@@ -316,30 +316,30 @@ test("the page about the song is public too: /about on every host, as the histor
   assert.equal((await call(w, e, "/about", { method: "POST" })).status, 404);
 });
 
-test("the film is public: its file from the MEDIA bucket, in parts for a video element, nothing else", async () => {
+test("the video is public: its file from the MEDIA bucket, in parts for a video element, nothing else", async () => {
   const w = await load();
   const e = env();
   e.MEDIA = new Bucket();
-  await e.MEDIA.put("film/now-its-by-you-film.mp4", "....ftypmp42 the film");
-  const whole = await call(w, e, "/film/now-its-by-you-film.mp4");
+  await e.MEDIA.put("video/now-its-by-you.mp4", "....ftypmp42 the video");
+  const whole = await call(w, e, "/video/now-its-by-you.mp4");
   assert.equal(whole.status, 200);
   assert.equal(whole.headers.get("content-type"), "video/mp4");
   assert.equal(whole.headers.get("accept-ranges"), "bytes");
   assert.match(whole.headers.get("cache-control"), /public/);
-  assert.equal(await whole.text(), "....ftypmp42 the film");
-  const part = await call(w, e, "/film/now-its-by-you-film.mp4", { headers: { Range: "bytes=13-" } });
+  assert.equal(await whole.text(), "....ftypmp42 the video");
+  const part = await call(w, e, "/video/now-its-by-you.mp4", { headers: { Range: "bytes=13-" } });
   assert.equal(part.status, 206);
-  assert.equal(part.headers.get("content-range"), "bytes 13-20/21");
-  assert.equal(await part.text(), "the film");
-  const head = await call(w, e, "/film/now-its-by-you-film.mp4", { method: "HEAD" });
-  assert.equal(head.headers.get("content-length"), "21");
-  assert.equal((await call(w, e, "/film/now-its-by-you-film.mp4", { headers: { Range: "bytes=99-" } })).status, 416);
-  await e.MEDIA.put("film/other.mp4", "x");
-  assert.equal((await call(w, e, "/film/other.mp4")).status, 404); // only the film's own names
-  assert.equal((await call(w, e, "/film/../takes/x")).status, 404);
-  assert.equal((await call(w, e, "/film/now-its-by-you-film.mp4", { method: "POST" })).status, 404);
-  delete e.MEDIA; // a deploy without the bucket bound: no film, no error
-  assert.equal((await call(w, e, "/film/now-its-by-you-film.mp4")).status, 404);
+  assert.equal(part.headers.get("content-range"), "bytes 13-21/22");
+  assert.equal(await part.text(), "the video");
+  const head = await call(w, e, "/video/now-its-by-you.mp4", { method: "HEAD" });
+  assert.equal(head.headers.get("content-length"), "22");
+  assert.equal((await call(w, e, "/video/now-its-by-you.mp4", { headers: { Range: "bytes=99-" } })).status, 416);
+  await e.MEDIA.put("video/other.mp4", "x");
+  assert.equal((await call(w, e, "/video/other.mp4")).status, 404); // only the video's own name
+  assert.equal((await call(w, e, "/video/../takes/x")).status, 404);
+  assert.equal((await call(w, e, "/video/now-its-by-you.mp4", { method: "POST" })).status, 404);
+  delete e.MEDIA; // a deploy without the bucket bound: no video, no error
+  assert.equal((await call(w, e, "/video/now-its-by-you.mp4")).status, 404);
 });
 
 test("singing has moved to the studio: every invitation points there, nothing more is sung here, singers' own pages and the seed page are as they were", async () => {
