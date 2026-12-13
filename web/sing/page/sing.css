@@ -232,8 +232,8 @@ pre { margin: 0 0 10px; padding: 10px 12px; overflow-x: auto; background: var(--
   .hero .strip { margin: 12px 0 18px; }
   .hero .pitch .lead { font-size: 19px; }
 }
-/* a slim strip of the stage under both columns: its two tabs, the words and the video, both folded until the song
-   plays (seed.js opens the words then; a tab opens its own and folds the other, and folds itself pressed again).
+/* a slim strip of the stage under both columns: its two tabs, the words and the video, the video open from the
+   start (seed.js; a tab opens its own and folds the other, and folds itself pressed again).
    The words, playing, are a window two lines tall onto every line at one size: the line being sung at the top, lit
    (.on) and filled as it goes, the next under it, dimmed, scrolling up into its place when its turn comes. Paused,
    the window is taller, to read and scroll through. Without seed.js the strip is the video alone */

@@ -1,8 +1,9 @@
-// The seed page's strip of the stage under the cover and the pitch: two tabs, the words and the video, folded until
-// the song plays (it opens the words then). A tab opens its own and folds the other; pressed again, it folds itself.
-// The song's player is the one clock: the video's soundtrack is the song itself, so the video plays silent, kept to
-// the player's time, playing, paused and seeking with it, and the tabs switch between pictures of the same moment.
-// A press on the video plays or pauses the song; its button in the corner shows it on the whole screen. The words, as the file sings them: playing, they show the line being sung (each
+// The seed page's strip of the stage under the cover and the pitch: two tabs, the words and the video, the video
+// open from the start. A tab opens its own and folds the other; pressed again, it folds itself (the song playing
+// opens the words when both are folded). The song's player is the one clock: the video's soundtrack is the song
+// itself, so the video plays silent, kept to the player's time, playing, paused and seeking with it, and the tabs
+// switch between pictures of the same moment. A press on the video plays or pauses the song; its button in the
+// corner shows it on the whole screen. The words, as the file sings them: playing, they show the line being sung (each
 // syllable filled as it is sung, as on the singing page) and the next under it, dimmed, at the same size; the next
 // scrolls up into the first's place when its turn comes. Paused, they are a taller window to read and scroll. The
 // words and their times are the render's own (tools/sing_site.py seed_words: /seed/words.json). And the song's
@@ -66,7 +67,7 @@ if (strip && tabs.length) {
     pane.append(whole);
   }
   strip.querySelector(".striptabs").hidden = false;
-  show(null);
+  show(film && audio ? film.parentElement : null);
 }
 
 if (audio && box && box.dataset.words) {
