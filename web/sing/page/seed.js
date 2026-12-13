@@ -1,7 +1,8 @@
 // The seed page's strip of the stage under the cover and the pitch: two tabs, the words and the video, folded until
-// the song plays. A tab opens its own and folds the other; pressed again, it folds itself. The video is the song
-// too, so one plays at a time: opening the video plays it and pauses the song, and the song playing pauses the
-// video and opens the words. The words, as the file sings them: playing, they show the line being sung (each
+// the song plays (it opens the words then). A tab opens its own and folds the other; pressed again, it folds itself.
+// The song's player is the one clock: the video's soundtrack is the song itself, so the video plays silent, kept to
+// the player's time, playing, paused and seeking with it, and the tabs switch between pictures of the same moment.
+// A press on the video plays or pauses the song; its button in the corner shows it on the whole screen. The words, as the file sings them: playing, they show the line being sung (each
 // syllable filled as it is sung, as on the singing page) and the next under it, dimmed, at the same size; the next
 // scrolls up into the first's place when its turn comes. Paused, they are a taller window to read and scroll. The
 // words and their times are the render's own (tools/sing_site.py seed_words: /seed/words.json). And the song's
@@ -19,6 +20,8 @@ const panel = tab => document.getElementById(tab.getAttribute("aria-controls"));
 const isOpen = el => tabs.some(t => panel(t) === el && t.getAttribute("aria-expanded") === "true");
 let opened = () => {}; // the words' own response to being opened or folded (follow sets it)
 
+const DRIFT = 0.15; // seconds the video may stray from the song before it is set back to the song's time
+
 // one panel shown, or none
 function show(el) {
   for (const t of tabs) {
@@ -26,21 +29,41 @@ function show(el) {
     t.setAttribute("aria-expanded", String(on));
     panel(t).hidden = !on;
   }
-  if (film && el !== film.parentElement) film.pause();
+  keep();
   opened(el === box);
 }
 
+// the video at the song's time, playing if the song is; still and unloaded while its tab is folded
+const watching = () => film && audio && isOpen(film.parentElement);
+function keep() {
+  if (!watching()) { if (film) film.pause(); return; }
+  if (Math.abs(film.currentTime - audio.currentTime) > DRIFT) film.currentTime = audio.currentTime;
+  if (audio.paused || audio.ended) film.pause();
+  else if (film.paused) film.play().catch(() => {});
+}
+
 if (strip && tabs.length) {
-  for (const t of tabs) {
-    t.addEventListener("click", () => {
-      const el = panel(t), open = !isOpen(el);
-      show(open ? el : null);
-      if (open && film && el === film.parentElement) film.play().catch(() => {});
-    });
-  }
+  for (const t of tabs) t.addEventListener("click", () => show(isOpen(panel(t)) ? null : panel(t)));
   if (film && audio) {
-    film.addEventListener("play", () => audio.pause());
-    audio.addEventListener("play", () => film.pause());
+    film.controls = false; // the song's player is the video's too
+    film.muted = true;
+    film.addEventListener("click", () => (audio.paused ? audio.play().catch(() => {}) : audio.pause()));
+    for (const ev of ["play", "pause", "seeked", "ratechange"]) audio.addEventListener(ev, keep);
+    audio.addEventListener("ratechange", () => { film.playbackRate = audio.playbackRate; });
+    audio.addEventListener("timeupdate", () => { if (watching() && !film.seeking) keep(); }); // about 4 times a second
+    film.addEventListener("waiting", () => { if (!audio.paused) film.addEventListener("playing", keep, { once: true }); });
+    const whole = document.createElement("button");
+    whole.type = "button";
+    whole.className = "whole";
+    whole.setAttribute("aria-label", "Full screen");
+    whole.innerHTML = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 6V1h5M10 1h5v5M15 10v5h-5M6 15H1v-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+    const pane = film.parentElement;
+    whole.addEventListener("click", () => {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (pane.requestFullscreen) pane.requestFullscreen().catch(() => {});
+      else if (film.webkitEnterFullscreen) film.webkitEnterFullscreen(); // an iPhone: the video alone
+    });
+    pane.append(whole);
   }
   strip.querySelector(".striptabs").hidden = false;
   show(null);
@@ -141,8 +164,7 @@ function follow(lines) {
     else if (!audio.paused) folded = true;
   };
   audio.addEventListener("play", () => {
-    const watching = film && isOpen(film.parentElement);
-    if (watching || (!isOpen(box) && !folded)) show(box); // which places the words
+    if (!isOpen(box) && !watching() && !folded) show(box); // which places the words
     browsing = false;
     reading = -Infinity;
     place(shown);

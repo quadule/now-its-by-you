@@ -248,6 +248,15 @@ pre { margin: 0 0 10px; padding: 10px 12px; overflow-x: auto; background: var(--
 .strip .video { padding: 16px 0; }
 .striptabs:not([hidden]) ~ .video { padding: 2px 0 12px; }
 .strip video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; margin-bottom: 4px; background: #000; }
+/* the video kept to the song (seed.js): a press plays or pauses the song; the corner button fills the screen */
+.strip .video { position: relative; }
+.strip video:not([controls]) { cursor: pointer; }
+.leaf .strip .whole { position: absolute; right: 24px; bottom: 32px; min-height: 0; padding: 7px; border: 0; border-radius: 4px;
+                      background: rgba(0, 0, 0, .45); color: var(--stage-ink); line-height: 0; opacity: .7; }
+.leaf .strip .whole:hover, .leaf .strip .whole:focus-visible { opacity: 1; background: rgba(0, 0, 0, .65); }
+.strip .video:fullscreen { display: flex; align-items: center; padding: 0; background: #000; }
+.strip .video:fullscreen video { margin: 0; max-height: 100vh; object-fit: contain; }
+.strip .video:fullscreen .whole { bottom: 12px; right: 12px; }
 .lyric .view { position: relative; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
                margin-bottom: 12px; transition: height .45s cubic-bezier(.2, .7, .2, 1); }
 .lyric .line { margin: 0; padding-bottom: 4px; font: 600 clamp(17px, 4.3vw, 22px)/1.35 var(--serif); text-wrap: balance; }

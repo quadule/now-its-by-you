@@ -61,9 +61,12 @@ sing.css). The awards were in Bangkok on November 29, 2026; the bar says only th
 
 **The video.** Under the cover and the player, a strip of the stage with two tabs, Words and Video, both folded until
 the song plays (page/seed.js). The words follow the song; the video is the music video made for the stage in
-Bangkok (tools/promo/video/, the v14 render), with its own sung lines, so it stands in for them: opening Video plays
-it and pauses the song, and playing the song pauses the video and opens Words. Without seed.js the strip is the
-video alone. Its poster is a frame from the first verse (page/video-poster.webp, 16.5 s in). The file is too big
+Bangkok (tools/promo/video/, the v14 render), with its own sung lines. Its soundtrack is the awards performance
+itself, sample for sample, so the song's player is the one clock: the video plays silent, kept to the player's time
+(set back if it strays 0.15 s; in practice it holds within a frame), and the tabs switch freely between pictures of
+the same moment. A press on the video plays or pauses the song; its corner button shows it full screen. A new
+edition whose timing differs needs a video cut to it. Without seed.js the strip is the video alone, with its own
+controls and sound. Its poster is a frame from the first verse (page/video-poster.webp, 16.5 s in). The file is too big
 for the static assets (25 MiB a file), so it is in the R2 bucket `songbird-media`, bound to the Worker as `MEDIA`,
 and the Worker serves one name under /video/, in ranges: now-its-by-you.mp4 (1080p60 H.264 and AAC, about 119 MB,
 which every browser plays; an AV1 encode was hardly smaller, the video's fine lines being costly in any codec).
