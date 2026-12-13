@@ -59,8 +59,8 @@ studio's pages do the same (docs/WEB-STUDIO.md).
 Contest 2026 finalist", linked to https://www.aisongcontest.com/the-2026-finalists (page/seed.html, `.contest` in
 sing.css). The awards were in Bangkok on November 29, 2026; the bar says only that the song was a finalist.
 
-**The video.** Under the cover and the player, a strip of the stage with two tabs, Words and Video, the video open
-from the start (page/seed.js). The words follow the song; the video is the music video made for the stage in
+**The video.** Under the cover and the player, a strip of the stage with two tabs, Words and Video, folded until the
+song plays, which opens Video (page/seed.js). The words follow the song; the video is the music video made for the stage in
 Bangkok (tools/promo/video/, the v14 render), with its own sung lines. Its soundtrack is the awards performance
 itself, sample for sample, so the song's player is the one clock: the video plays silent, kept to the player's time
 (set back if it strays 0.15 s; in practice it holds within a frame), and the tabs switch freely between pictures of

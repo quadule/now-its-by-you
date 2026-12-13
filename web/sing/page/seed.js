@@ -1,6 +1,6 @@
-// The seed page's strip of the stage under the cover and the pitch: two tabs, the words and the video, the video
-// open from the start. A tab opens its own and folds the other; pressed again, it folds itself (the song playing
-// opens the words when both are folded). The song's player is the one clock: the video's soundtrack is the song
+// The seed page's strip of the stage under the cover and the pitch: two tabs, the words and the video, folded until
+// the song plays, which opens the video (the words without it), unless the visitor folded the strip while it played.
+// A tab opens its own and folds the other; pressed again, it folds itself. The song's player is the one clock: the video's soundtrack is the song
 // itself, so the video plays silent, kept to the player's time, playing, paused and seeking with it, and the tabs
 // switch between pictures of the same moment. A press on the video plays or pauses the song; its button in the
 // corner shows it on the whole screen. The words, as the file sings them: playing, they show the line being sung (each
@@ -20,6 +20,7 @@ const tabs = strip ? [...strip.querySelectorAll(".striptabs button")] : [];
 const panel = tab => document.getElementById(tab.getAttribute("aria-controls"));
 const isOpen = el => tabs.some(t => panel(t) === el && t.getAttribute("aria-expanded") === "true");
 let opened = () => {}; // the words' own response to being opened or folded (follow sets it)
+let folded = false; // the visitor folded the strip while the song played
 
 const DRIFT = 0.15; // seconds the video may stray from the song before it is set back to the song's time
 
@@ -44,7 +45,21 @@ function keep() {
 }
 
 if (strip && tabs.length) {
-  for (const t of tabs) t.addEventListener("click", () => show(isOpen(panel(t)) ? null : panel(t)));
+  for (const t of tabs) {
+    t.addEventListener("click", () => {
+      const open = !isOpen(panel(t));
+      if (!open && audio && !audio.paused) folded = true;
+      if (open) folded = false;
+      show(open ? panel(t) : null);
+    });
+  }
+  if (audio) {
+    audio.addEventListener("play", () => {
+      if (folded || tabs.some(t => t.getAttribute("aria-expanded") === "true")) return;
+      const first = tabs.find(t => !t.hidden && (!film || panel(t) === film.parentElement)) || tabs.find(t => !t.hidden);
+      if (first) show(panel(first));
+    });
+  }
   if (film && audio) {
     film.controls = false; // the song's player is the video's too
     film.muted = true;
@@ -67,7 +82,7 @@ if (strip && tabs.length) {
     pane.append(whole);
   }
   strip.querySelector(".striptabs").hidden = false;
-  show(film && audio ? film.parentElement : null);
+  show(null);
 }
 
 if (audio && box && box.dataset.words) {
@@ -92,8 +107,7 @@ if (audio && "mediaSession" in navigator && typeof MediaMetadata === "function")
 // tall, the line being sung at its top, lit, and the next under it, dimmed; when a line is done the window scrolls
 // down by it, so the next rises into its place: always in order, and never changing size, paused or not. Opened
 // by hand while the song isn't playing, the window is taller, to read through. A visitor who scrolls the words
-// themselves is left to read for a few seconds before they follow the song again. The words open when the song
-// starts, unless the visitor folded them while it played.
+// themselves is left to read for a few seconds before they follow the song again.
 function follow(lines) {
   const view = document.createElement("div"), reel = document.createElement("div");
   view.className = "view";
@@ -115,7 +129,7 @@ function follow(lines) {
   });
   view.append(reel);
   box.append(view);
-  let shown = -1, frame = 0, folded = false, reading = -Infinity, browsing = false;
+  let shown = -1, frame = 0, reading = -Infinity, browsing = false;
   const READ = 4000; // ms a visitor's own scrolling holds the words still
   const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -161,11 +175,9 @@ function follow(lines) {
   };
   for (const ev of ["wheel", "touchmove", "keydown"]) view.addEventListener(ev, () => { reading = performance.now(); }, { passive: true });
   opened = open => {
-    if (open) { folded = false; browsing = audio.paused; reading = -Infinity; place(shown, true); }
-    else if (!audio.paused) folded = true;
+    if (open) { browsing = audio.paused; reading = -Infinity; place(shown, true); }
   };
   audio.addEventListener("play", () => {
-    if (!isOpen(box) && !watching() && !folded) show(box); // which places the words
     browsing = false;
     reading = -Infinity;
     place(shown);
